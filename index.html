@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="hi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Inside Research | Investment Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@300;400;600;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-bg: #020617;
+            --secondary-bg: #0f172a;
+            --accent: #d4af37;
+            --accent-glow: rgba(212, 175, 55, 0.4);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass: rgba(30, 41, 59, 0.5);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --card-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: var(--primary-bg);
+            color: var(--text-main);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        h1,
+        h2,
+        h3,
+        .logo span {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        /* Splash Screen */
+        .splash {
+            position: fixed;
+            inset: 0;
+            background: var(--primary-bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .splash.fade-out {
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(1.1);
+            pointer-events: none;
+        }
+
+        /* Ensure main content is visible after splash */
+        body:not(.splash-active) main {
+            display: block;
+        }
+
+        .splash-logo {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 25px;
+            filter: drop-shadow(0 0 20px var(--accent-glow));
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+
+            50% {
+                transform: scale(1.05);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+        }
+
+        .splash h1 {
+            font-size: 2.5rem;
+            letter-spacing: 4px;
+            background: linear-gradient(45deg, #fff, var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+
+        .loader {
+            width: 50px;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            margin-top: 30px;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .loader-bar {
+            position: absolute;
+            height: 100%;
+            width: 40%;
+            background: var(--accent);
+            animation: loading 1.5s infinite ease-in-out;
+        }
+
+        @keyframes loading {
+            0% {
+                left: -40%;
+            }
+
+            100% {
+                left: 100%;
+            }
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(2, 6, 23, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 16px 0;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #fff;
+        }
+
+        .logo img {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+        }
+
+        .logo span {
+            font-weight: 700;
+            font-size: 1.4rem;
+            letter-spacing: 1px;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover {
+            color: var(--accent);
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        /* Feed */
+        .hero {
+            padding: 80px 0 40px;
+            text-align: center;
+        }
+
+        .hero h2 {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            background: linear-gradient(to bottom, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .feed-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 32px;
+            padding: 40px 0 100px;
+        }
+
+        .post-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            overflow: hidden;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .post-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent);
+            box-shadow: var(--card-shadow);
+        }
+
+        .post-img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .post-content {
+            padding: 24px;
+        }
+
+        .badge {
+            background: rgba(212, 175, 55, 0.1);
+            color: var(--accent);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            display: inline-block;
+        }
+
+        .post-title {
+            font-size: 1.4rem;
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+
+        .post-excerpt {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .post-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 16px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .action-group {
+            display: flex;
+            gap: 16px;
+        }
+
+        .action-item {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.3s;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 8px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .action-item:hover,
+        .action-item.active {
+            color: var(--accent);
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        .action-item:active {
+            transform: scale(0.95);
+        }
+
+        .action-item i {
+            font-size: 1.1rem;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.4s;
+            padding: 20px;
+        }
+
+        .modal.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-container {
+            background: var(--secondary-bg);
+            width: 100%;
+            max-width: 900px;
+            max-height: 90vh;
+            border-radius: 32px;
+            border: 1px solid var(--glass-border);
+            overflow-y: auto;
+            position: relative;
+            transform: scale(0.9);
+            transition: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal.open .modal-container {
+            transform: scale(1);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border: none;
+            color: #fff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 10;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:active {
+            transform: scale(0.9);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-body {
+            padding: 40px;
+        }
+
+        .modal-img {
+            width: 100%;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+
+        .comment-section {
+            padding-top: 40px;
+            margin-top: 40px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .comment-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 12px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 12px;
+            color: #fff;
+            outline: none;
+        }
+
+        .submit-btn {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.98);
+            opacity: 0.9;
+        }
+
+        .comment-list {
+            margin-top: 30px;
+        }
+
+        .comment-item {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .comment-user {
+            font-weight: 700;
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        /* Mobile Responsive Styles */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 16px;
+            }
+
+            .hero {
+                padding: 40px 0 30px;
+            }
+
+            .hero h2 {
+                font-size: 2rem;
+                line-height: 1.2;
+            }
+
+            .hero p {
+                font-size: 1rem;
+                padding: 0 10px;
+            }
+
+            .header {
+                padding: 12px 0;
+            }
+
+            .header-content {
+                justify-content: center;
+            }
+
+            .logo span {
+                font-size: 1.1rem;
+            }
+
+            .logo img,
+            .logo > div {
+                width: 32px;
+                height: 32px;
+            }
+
+            .nav-link {
+                padding: 6px 12px;
+                font-size: 0.9rem;
+            }
+
+            .feed-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px 0 60px;
+            }
+
+            .post-card {
+                border-radius: 16px;
+            }
+
+            .post-img {
+                height: 180px;
+            }
+
+            .post-content {
+                padding: 16px;
+            }
+
+            .post-title {
+                font-size: 1.2rem;
+            }
+
+            .post-excerpt {
+                font-size: 0.9rem;
+                -webkit-line-clamp: 2;
+                line-clamp: 2;
+            }
+
+            .post-footer {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+
+            .action-group {
+                width: 100%;
+                justify-content: space-around;
+            }
+
+            .action-item {
+                font-size: 0.85rem;
+            }
+
+            .modal-container {
+                max-width: 95%;
+                max-height: 95vh;
+                border-radius: 20px;
+            }
+
+            .modal-body {
+                padding: 20px;
+            }
+
+            .modal-img {
+                border-radius: 12px;
+                margin-bottom: 20px;
+            }
+
+            .comment-section {
+                padding-top: 20px;
+                margin-top: 20px;
+            }
+
+            .comment-box {
+                padding: 12px;
+            }
+
+            .splash h1 {
+                font-size: 1.8rem;
+                letter-spacing: 2px;
+            }
+
+            .splash-logo {
+                width: 100px;
+                height: 100px;
+            }
+
+            .close-btn {
+                top: 12px;
+                right: 12px;
+                width: 36px;
+                height: 36px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h2 {
+                font-size: 1.6rem;
+            }
+
+            .post-title {
+                font-size: 1.1rem;
+            }
+
+            .badge {
+                font-size: 0.7rem;
+                padding: 3px 10px;
+            }
+
+            .splash h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Splash Screen -->
+    <div id="splash" class="splash">
+        <img src="./inside_research_logo_1766934575743.png" alt="IR Logo" class="splash-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div style="display: none; width: 120px; height: 120px; background: rgba(212, 175, 55, 0.2); border-radius: 50%; align-items: center; justify-content: center; margin-bottom: 25px; border: 3px solid var(--accent);">
+            <i class="fas fa-chart-line" style="font-size: 60px; color: var(--accent);"></i>
+        </div>
+        <h1>INSIDE RESEARCH</h1>
+        <div class="loader">
+            <div class="loader-bar"></div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-content">
+            <a href="index.html" class="logo">
+                <img src="./inside_research_logo_1766934575743.png" alt="Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div style="display: none; width: 40px; height: 40px; background: rgba(212, 175, 55, 0.2); border-radius: 8px; align-items: center; justify-content: center; border: 2px solid var(--accent);">
+                    <i class="fas fa-chart-line" style="color: var(--accent); font-size: 20px;"></i>
+                </div>
+                <span>INSIDE RESEARCH</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container" style="min-height: calc(100vh - 100px);">
+        <div class="hero">
+            <h2>Market Intelligence Feed</h2>
+            <p>Institutional grade research reports and real-time market data published by the desk.</p>
+        </div>
+
+        <div id="feed" class="feed-grid">
+            <!-- Dynamic Posts -->
+            <div style="grid-column: 1/-1; text-align: center; padding: 40px 20px;">
+                <div class="loader" style="margin: 20px auto;">
+                    <div class="loader-bar"></div>
+                </div>
+                <p style="color: var(--text-muted); margin-top: 20px;">Loading posts...</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Post Modal -->
+    <div id="modal" class="modal">
+        <div class="modal-container">
+            <button class="close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
+            <div class="modal-body" id="modal-content">
+                <!-- Detailed Post content -->
+            </div>
+            <div class="modal-body" style="padding-top: 0;">
+                <div class="comment-section">
+                    <h3>Discussion Desk</h3>
+                    <div class="comment-list" id="comments"></div>
+
+                    <div class="comment-box">
+                        <div class="input-group">
+                            <input type="text" id="comm-name" placeholder="Investor Name (Optional)">
+                        </div>
+                        <div class="input-group">
+                            <textarea id="comm-text" rows="3" placeholder="Share your perspective..."></textarea>
+                        </div>
+                        <button class="submit-btn" onclick="addComment()">Publish Comment</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentOpenPostId = null;
+
+        // Initialize and load posts
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load posts immediately from localStorage
+            const localPosts = JSON.parse(localStorage.getItem('ir_posts') || '[]');
+            renderFeed(localPosts);
+
+            // Splash screen - hide quickly
+            setTimeout(() => {
+                const splash = document.getElementById('splash');
+                if (splash) {
+                    splash.classList.add('fade-out');
+                    setTimeout(() => {
+                        splash.style.display = 'none';
+                    }, 300);
+                }
+            }, 800);
+        });
+
+        // Get posts from localStorage
+        function getPosts() {
+            return JSON.parse(localStorage.getItem('ir_posts') || '[]');
+        }
+
+        // Save posts to localStorage
+        function savePosts(posts) {
+            localStorage.setItem('ir_posts', JSON.stringify(posts));
+        }
+
+        // Render feed
+        function renderFeed(posts = null) {
+            const feed = document.getElementById('feed');
+            
+            if (!feed) {
+                console.error('Feed container not found');
+                return;
+            }
+            
+            if (!posts) {
+                posts = getPosts();
+            }
+
+            if (posts.length === 0) {
+                feed.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 60px 20px;">
+                    <i class="fas fa-chart-pie" style="font-size: 3rem; color: var(--glass-border); margin-bottom: 20px;"></i>
+                    <p style="color: var(--text-muted); font-size: 1rem;">Waiting for the desk to publish reports...</p>
+                </div>`;
+                return;
+            }
+
+            // Sort posts by date (newest first)
+            posts.sort((a, b) => {
+                const dateA = a.id || 0;
+                const dateB = b.id || 0;
+                return dateB - dateA;
+            });
+
+            feed.innerHTML = posts.map(post => {
+                const postId = post.id;
+                const postDate = post.date || 'Recent';
+                const likes = post.likes || 0;
+                const commentsCount = post.comments ? post.comments.length : 0;
+                
+                return `
+                <div class="post-card" onclick="openPost(${postId})">
+                    <img src="${post.image || 'https://via.placeholder.com/400x220?text=Inside+Research'}" class="post-img" alt="${post.title}" onerror="this.src='https://via.placeholder.com/400x220?text=Inside+Research'">
+                    <div class="post-content">
+                        <span class="badge">${post.category || 'RESEARCH'}</span>
+                        <h3 class="post-title">${post.title || 'Untitled'}</h3>
+                        <p class="post-excerpt">${(post.content || '').substring(0, 150)}...</p>
+                        <div class="post-footer">
+                            <div class="action-group">
+                                <div class="action-item ${isLiked(postId) ? 'active' : ''}" onclick="toggleLike(${postId}, event)">
+                                    <i class="${isLiked(postId) ? 'fas' : 'far'} fa-heart"></i>
+                                    <span>${likes}</span>
+                                </div>
+                                <div class="action-item">
+                                    <i class="far fa-comment-dots"></i>
+                                    <span>${commentsCount}</span>
+                                </div>
+                            </div>
+                            <span style="font-size: 0.8rem; color: var(--text-muted)">${postDate}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            }).join('');
+        }
+
+        function isLiked(id) {
+            return localStorage.getItem(`liked_${id}`) === 'true';
+        }
+
+        function toggleLike(id, e) {
+            if (e) e.stopPropagation();
+            
+            const posts = getPosts();
+            const idx = posts.findIndex(p => p.id === id);
+            if (idx === -1) return;
+
+            const isCurrentlyLiked = isLiked(id);
+            
+            if (isCurrentlyLiked) {
+                // Unlike
+                posts[idx].likes = Math.max(0, (posts[idx].likes || 0) - 1);
+                localStorage.removeItem(`liked_${id}`);
+            } else {
+                // Like
+                posts[idx].likes = (posts[idx].likes || 0) + 1;
+                localStorage.setItem(`liked_${id}`, 'true');
+            }
+            
+            savePosts(posts);
+            renderFeed();
+        }
+
+        function openPost(id) {
+            const posts = getPosts();
+            const post = posts.find(p => p.id === id);
+            if (!post) return;
+
+            currentOpenPostId = id;
+            const content = document.getElementById('modal-content');
+            const postDate = post.date || 'Recent';
+            
+            content.innerHTML = `
+                <span class="badge">${post.category || 'RESEARCH'}</span>
+                <h2 style="font-size: 2.4rem; margin-bottom: 10px;">${post.title || 'Untitled'}</h2>
+                <div style="color: var(--text-muted); margin-bottom: 24px; font-size: 0.9rem;">
+                    <i class="fas fa-calendar"></i> ${postDate} | Desk Report
+                </div>
+                ${post.image ? `<img src="${post.image}" class="modal-img" onerror="this.style.display='none'">` : ''}
+                <div style="line-height: 1.8; color: #cbd5e1; white-space: pre-wrap; font-size: 1.1rem;">
+                    ${post.content || 'No content available'}
+                </div>
+            `;
+
+            renderComments(post.comments || []);
+            document.getElementById('modal').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function renderComments(comments) {
+            const list = document.getElementById('comments');
+            if (comments.length === 0) {
+                list.innerHTML = '<p style="color: var(--text-muted); text-align: center; padding: 20px;">No perspectives shared yet.</p>';
+                return;
+            }
+            list.innerHTML = comments.map(c => `
+                <div class="comment-item">
+                    <div class="comment-user">${c.author || 'Anonymous Investor'} <span style="font-weight: 400; color: var(--text-muted); float: right; font-size: 0.8rem;">${c.time || 'Just now'}</span></div>
+                    <div style="margin-top: 8px;">${c.text || ''}</div>
+                </div>
+            `).reverse().join('');
+        }
+
+        function addComment() {
+            const nameInput = document.getElementById('comm-name');
+            const textInput = document.getElementById('comm-text');
+            if (!textInput.value.trim()) {
+                alert('Please enter a comment');
+                return;
+            }
+
+            const posts = getPosts();
+            const idx = posts.findIndex(p => p.id === currentOpenPostId);
+            if (idx === -1) {
+                alert('Post not found');
+                return;
+            }
+
+            const comment = {
+                author: nameInput.value.trim() || 'Anonymous Investor',
+                text: textInput.value.trim(),
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+
+            if (!posts[idx].comments) posts[idx].comments = [];
+            posts[idx].comments.push(comment);
+            savePosts(posts);
+
+            renderComments(posts[idx].comments);
+            renderFeed();
+
+            textInput.value = '';
+            nameInput.value = '';
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('open');
+            document.body.style.overflow = 'auto';
+        }
+    </script>
+</body>
+
+</html>
